@@ -9,13 +9,28 @@
 .grid-tuong { display:grid; grid-template-columns:1fr 360px; gap:16px; }
 .panel-tuong { background:var(--card); padding:14px; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,0.06); }
 .hero-list { display:flex; flex-direction:column; gap:10px; max-height:520px; overflow:auto; }
-.hero { display:grid; grid-template-columns:1fr 100px 100px 120px 80px; gap:8px; align-items:center; padding:8px; border-radius:8px; background:#fff; border:1px solid rgba(0,0,0,0.04); }
+.hero { display:grid; grid-template-columns:56px minmax(0,1fr) 100px 100px 120px 80px; align-items:center; padding:8px; border-radius:8px; background:#fff; border:1px solid rgba(0,0,0,0.04); }
 .hero small { color:var(--muted); }
-.hero.fire { border-left:6px solid var(--fire); }
-.hero.cung { border-left:6px solid var(--light); }
-.hero.độc { border-left:6px solid var(--wind); }
-.hero.băng { border-left:6px solid var(--water); }
-.hero.exp { border-left:6px solid var(--exp); }
+.hero.fire {
+  --hero-color:var(--fire);
+  border-left:6px solid var(--fire);
+}
+.hero.cung {
+  --hero-color:var(--light);
+  border-left:6px solid var(--light);
+}
+.hero.độc {
+  --hero-color:var(--wind);
+  border-left:6px solid var(--wind);
+}
+.hero.băng {
+  --hero-color:var(--water);
+  border-left:6px solid var(--water);
+}
+.hero.exp {
+  --hero-color:var(--exp);
+  border-left:6px solid var(--exp);
+}
 .tabs-tuong { display:flex; gap:6px; flex-wrap:wrap; }
 .tab-tuong { padding:8px 12px; border-radius:10px; cursor:pointer; background:#eaeaea; color:var(--muted); border:1px solid rgba(0,0,0,0.06); font-size: 14px; }
 .tab-tuong.active { font-weight:600; color: white; }
@@ -41,7 +56,33 @@ input[type="number"], select, input[type="text"] { width:100%; padding:6px; bord
 .modal-footer-tuong button { width:100%; padding:12px; background:var(--m-color); color:white; border:none; border-radius:10px; cursor:pointer; }
 .sys-Lửa { --m-color: var(--fire); } .sys-Cung { --m-color: var(--light); } .sys-Độc { --m-color: var(--wind); } .sys-Băng { --m-color: var(--water); } .sys-Exp { --m-color: var(--exp); }
 
-@media (max-width:980px){ .grid-tuong{grid-template-columns:1fr} .hero{grid-template-columns:1fr 90px 80px 80px 70px} }
+@media (max-width:980px){
+  .grid-tuong{grid-template-columns:1fr}
+  .hero{
+    grid-template-columns:48px minmax(0,1fr) 70px 70px 80px 60px;
+    gap:5px;
+  }
+}
+
+  .hero-avatar {
+  width:48px;
+  height:48px;
+  box-sizing:border-box;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:3px solid var(--hero-color);
+  border-radius:10px;
+  background:#f1f5f9;
+  flex-shrink:0;
+}
+
+.hero-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
 </style>
 
 <div class="app-tuong">
@@ -230,7 +271,14 @@ input[type="number"], select, input[type="text"] { width:100%; padding:6px; bord
         box.className = "hero " + (h.system==="Exp" ? "exp" : (h.system==="Lửa"?"fire":h.system==="Cung"?"cung":h.system==="Độc"?"độc":"băng"));
         
         box.innerHTML = `
-            <div><div style="font-weight:600">${h.name}</div><small>${h.system}</small></div>
+           <div class="hero-avatar" title="${h.name}">
+  <img src="images/heroes/${encodeURIComponent(h.name)}.png"
+       alt="${h.name}" loading="lazy">
+</div>
+<div>
+  <div style="font-weight:600">${h.name}</div>
+  <small>${h.system}</small>
+</div>
             <div>${h.system==="Exp" ? "" : `<select class="sel-star"></select>`}</div>
             <div>${h.system==="Exp" ? "" : `<select class="sel-bar"></select>`}</div>
             <div><input type="number" class="in-cards" value="${h.cards_owned}" min="0"></div>
@@ -250,6 +298,13 @@ input[type="number"], select, input[type="text"] { width:100%; padding:6px; bord
             bSel.innerHTML = Array.from({length:maxBarForStar(h.current_star)+1}).map((_,i)=>`<option value="${i}" ${i===h.current_bar?'selected':''}>Bậc ${i}</option>`).join("");
             bSel.onchange = (e) => { h.current_bar = parseInt(e.target.value); saveState(); renderSummary(); };
         }
+       const heroImg = box.querySelector(".hero-avatar img");
+
+heroImg.onerror = () => {
+    const avatar = heroImg.parentElement;
+    avatar.classList.add("no-image");
+    avatar.textContent = h.name.slice(0, 2).toUpperCase();
+};
 
         box.querySelector(".in-cards").oninput = (e) => { 
             h.cards_owned = parseInt(e.target.value)||0; 
